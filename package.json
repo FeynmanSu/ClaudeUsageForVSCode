@@ -1,0 +1,260 @@
+{
+  "name": "claude-usage-for-vscode",
+  "displayName": "Claude Code Usage Indicator",
+  "description": "Shows your claude.ai plan usage (5-hour and weekly limits), local Claude Code token totals and running Claude Code sessions in the VS Code status bar.",
+  "version": "1.0.0",
+  "publisher": "FeynmanSu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FeynmanSu/ClaudeUsageForVSCode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FeynmanSu/ClaudeUsageForVSCode/issues"
+  },
+  "homepage": "https://github.com/FeynmanSu/ClaudeUsageForVSCode#readme",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.117.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "claude",
+    "claude code",
+    "usage",
+    "status bar",
+    "rate limit"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudeUsage.forceUpdate",
+        "title": "%command.forceUpdate.title%"
+      },
+      {
+        "command": "claudeUsage.setSessionKey",
+        "title": "%command.setSessionKey.title%"
+      },
+      {
+        "command": "claudeUsage.clearSessionKey",
+        "title": "%command.clearSessionKey.title%"
+      },
+      {
+        "command": "claudeUsage.showRawUsage",
+        "title": "%command.showRawUsage.title%"
+      },
+      {
+        "command": "claudeUsage.setResumeTaskId",
+        "title": "%command.setResumeTaskId.title%"
+      },
+      {
+        "command": "claudeUsage.pickResumeTaskId",
+        "title": "%command.pickResumeTaskId.title%"
+      },
+      {
+        "command": "claudeUsage.toggleAutoContinue",
+        "title": "%command.toggleAutoContinue.title%"
+      },
+      {
+        "command": "claudeUsage.openAutoContinueMenu",
+        "title": "%command.openAutoContinueMenu.title%"
+      },
+      {
+        "command": "claudeUsage.runAutoContinueNow",
+        "title": "%command.runAutoContinueNow.title%"
+      },
+      {
+        "command": "claudeUsage.refreshAgentActivity",
+        "title": "%command.refreshAgentActivity.title%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "claudeUsage.toggleAgentActivityFilter",
+        "title": "%command.toggleAgentActivityFilter.title%",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "claudeUsage.setResumeFromConversation",
+        "title": "%command.setResumeFromConversation.title%",
+        "icon": "$(debug-continue)"
+      },
+      {
+        "command": "claudeUsage.openTranscript",
+        "title": "%command.openTranscript.title%",
+        "icon": "$(go-to-file)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "claudeUsageActivity",
+          "title": "Claude Activity",
+          "icon": "resources/robot.svg"
+        }
+      ]
+    },
+    "views": {
+      "claudeUsageActivity": [
+        {
+          "id": "claudeUsage.activityView",
+          "name": "%view.activity.name%",
+          "when": "config.claudeUsage.showAgentActivity"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "claudeUsage.activityView",
+        "contents": "%view.activity.welcome%"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "claudeUsage.refreshAgentActivity",
+          "when": "view == claudeUsage.activityView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "claudeUsage.toggleAgentActivityFilter",
+          "when": "view == claudeUsage.activityView",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "claudeUsage.setResumeFromConversation",
+          "when": "view == claudeUsage.activityView && viewItem == conversation",
+          "group": "inline@1"
+        },
+        {
+          "command": "claudeUsage.openTranscript",
+          "when": "view == claudeUsage.activityView && viewItem == conversation",
+          "group": "inline@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Claude Usage",
+      "properties": {
+        "claudeUsage.showAutoContinue": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showAutoContinue.description%"
+        },
+        "claudeUsage.showAgentActivity": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showAgentActivity.description%"
+        },
+        "claudeUsage.showTokenUsage": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showTokenUsage.description%"
+        },
+        "claudeUsage.agentActivityRefreshSeconds": {
+          "type": "number",
+          "default": 4,
+          "minimum": 2,
+          "description": "%config.agentActivityRefreshSeconds.description%"
+        },
+        "claudeUsage.organizationId": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.organizationId.description%"
+        },
+        "claudeUsage.updateIntervalMinutes": {
+          "type": "number",
+          "default": 5,
+          "description": "%config.updateIntervalMinutes.description%"
+        },
+        "claudeUsage.resumeTaskId": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.resumeTaskId.description%"
+        },
+        "claudeUsage.claudeCommand": {
+          "type": "string",
+          "default": "claude",
+          "scope": "machine",
+          "description": "%config.claudeCommand.description%"
+        },
+        "claudeUsage.autoContinueWorkingDirectory": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%config.autoContinueWorkingDirectory.description%"
+        },
+        "claudeUsage.autoContinuePrompt": {
+          "type": "string",
+          "default": "continue",
+          "scope": "machine",
+          "description": "%config.autoContinuePrompt.description%"
+        },
+        "claudeUsage.autoContinuePermissionMode": {
+          "type": "string",
+          "default": "default",
+          "scope": "machine",
+          "enum": [
+            "default",
+            "acceptEdits",
+            "bypassPermissions",
+            "plan",
+            "dontAsk"
+          ],
+          "description": "%config.autoContinuePermissionMode.description%"
+        },
+        "claudeUsage.autoContinueAfterResetSeconds": {
+          "type": "number",
+          "default": 30,
+          "description": "%config.autoContinueAfterResetSeconds.description%"
+        },
+        "claudeUsage.autoContinueDelayMinutes": {
+          "type": "number",
+          "default": 0,
+          "description": "%config.autoContinueDelayMinutes.description%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.19.17",
+    "@types/vscode": "^1.117.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^4.1.1",
+    "eslint": "^9.39.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.56.1"
+  },
+  "l10n": "./l10n",
+  "overrides": {
+    "serialize-javascript": "^7.1.5",
+    "diff": "^8.0.3",
+    "@vscode/test-cli": {
+      "glob": "^15.0.2",
+      "minimatch": "^11.0.10"
+    },
+    "@vscode/vsce": {
+      "minimatch": "^11.0.10"
+    }
+  }
+}

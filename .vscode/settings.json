@@ -1,0 +1,8 @@
+{
+	// Keep compiled output out of search results.
+	"search.exclude": {
+		"out": true
+	},
+	// The build runs through the npm scripts in tasks.json, so skip tsc task auto-detection.
+	"typescript.tsc.autoDetect": "off"
+}

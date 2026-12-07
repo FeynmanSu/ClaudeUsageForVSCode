@@ -1,0 +1,12 @@
+# Dependencies and build output
+node_modules/
+out/
+*.vsix
+
+# VS Code downloaded by `npm test` (its user-data folder holds machine-specific IDs)
+.vscode-test/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

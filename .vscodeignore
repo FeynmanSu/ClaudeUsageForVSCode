@@ -1,0 +1,17 @@
+# Everything listed here stays out of the VSIX. vsce reads this file, not .gitignore.
+.vscode/**
+.vscode-test/**
+.github/**
+src/**
+out/test/**
+**/*.map
+**/*.ts
+.gitignore
+.gitattributes
+.vscode-test.mjs
+eslint.config.mjs
+tsconfig.json
+
+# Local AI-assistant state can record absolute paths of the machine that made it.
+.claude/**
+CLAUDE.md
